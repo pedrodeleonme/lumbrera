@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Lumbrera</title>
-<meta name="claude:search" content="App en español para leer la Biblia en la Reina-Valera 1960, que se abre en YouVersion, sin planes ni atrasos. La persona elige si tiene 3, 10 o 20 minutos y recibe una lectura sorpresa, resuelve investigaciones por pistas, guarda notas y ve cada capítulo leído encenderse como una estrella en un mapa de los 66 libros. Cielo azul con estrellas doradas y páginas blancas. Devocional, plan de lectura bíblica, Bible reading app.">
+<meta name="claude:search" content="App en español para leer la Biblia en la Reina Valera Gómez, con enlace para comparar en la Reina-Valera 1960, sin planes ni atrasos. La persona elige si tiene 3, 10 o 20 minutos y recibe una lectura sorpresa, resuelve investigaciones por pistas, guarda notas y ve cada capítulo leído encenderse como una estrella en un mapa de los 66 libros. Cielo azul con estrellas doradas y páginas blancas. Devocional, plan de lectura bíblica, Bible reading app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><meta name="robots" content="noindex"><meta name="theme-color" content="#1c3257"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lumbrera">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;600&display=swap">
@@ -61,7 +61,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outlin
 .antes{padding:22px 0 18px;border-bottom:1px solid var(--line)}.antes h1{margin:4px 0 10px}
 #texto{font-family:Georgia,serif;line-height:1.7;padding:18px 0}#texto h3{margin:26px 0 8px}#texto h3:first-child{margin-top:0}
 #texto p{padding:3px 6px;margin-inline:-6px;border-radius:6px;cursor:pointer}#texto p[aria-pressed=true]{background:var(--verse)}#texto sup{color:var(--goldink);font:600 13px "Source Sans 3",sans-serif;margin-inline-end:5px}
-.lee{display:block;text-decoration:none;background:var(--fill);color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:10px;font:400 16px/1.35 "Source Sans 3",Calibri,sans-serif}.lee b{display:block;font:600 22px/1.2 var(--serif)}.lee:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.lee.ya{background:none;color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--line)}
+.cmp{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:6px}.cmp a{color:var(--blue);font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}#texto .tit{font-style:italic;color:var(--soft);cursor:auto;padding-bottom:8px}.cred{font:14px/1.45 "Source Sans 3",Calibri,sans-serif;color:var(--soft);padding-bottom:18px}
 #dc{width:100%;height:46px;font:inherit;color:inherit;background:none;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;margin-top:10px}#dc:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #luego{border-top:2px solid var(--gold);padding-top:20px}#luego>*+*{margin-top:14px}
 #anotar{position:fixed;inset:auto 0 0;background:var(--fill);color:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:4}#anotar .row{justify-content:space-between}#anotar .go{background:#fff;color:var(--fill)}
@@ -90,7 +90,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const ls={g(k,d){try{return JSON.parse(localStorage.getItem('lumbrera.'+k))??d}catch{return d}},s(k,v){try{localStorage.setItem('lumbrera.'+k,JSON.stringify(v))}catch{}}};
 const TEMAS=['Personal','Predicación','Clase de jóvenes','Adoración'];
 const GRUPOS=[['La ley',0,5],['Historia de Israel',5,17],['Poesía y sabiduría',17,22],['Profetas mayores',22,27],['Profetas menores',27,39],['Evangelios y Hechos',39,44],['Cartas de Pablo',44,57],['Otras cartas y Apocalipsis',57,66]];
-let L=[],D=ls.g('datos',{}),P=ls.g('pend',{}),cur=ls.g('cur',null),min=ls.g('min',3),sug=null,sel=new Set(),filtro='',nota=null,textos={},tam=ls.g('tam',18),origen='hoy';
+let L=[],TIT={},D=ls.g('datos',{}),P=ls.g('pend',{}),cur=ls.g('cur',null),min=ls.g('min',3),sug=null,sel=new Set(),filtro='',nota=null,textos={},tam=ls.g('tam',18),origen='hoy';
 
 /* Datos: una ficha por capítulo leído (r-), caso (c-) y nota (n-). P = lo que falta subir. */
 let col=null,subiendo=false;const SOLA=!self.claude; /* SOLA: alojada fuera de Claude, guarda solo en este equipo */
@@ -104,7 +104,7 @@ async function conecta(){if(SOLA){navigator.storage?.persist?.().catch(()=>{});r
   for(const k in P){const a=D[k],b=n[k];if(!a)delete n[k];else n[k]=a.k=='r'&&b?.k=='r'?{...a,v:[...a.v,...b.v].filter((x,i,y)=>y.findIndex(z=>z+''==x+'')==i)}:a}
   D=n;guarda();col=c;sube();if($('leer').hidden&&!$('dlg').open)pinta()},()=>{col=null})}catch{}}
 
-/* La RVR1960 tiene derechos reservados: se abre en YouVersion (versión 149), no se copia aquí. */
+/* El texto es la Reina Valera Gómez, sin cambios. La RVR1960 tiene derechos reservados: solo se enlaza en YouVersion (versión 149). */
 const USFM='GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split(' ');
 const url60=(b,c)=>`https://www.bible.com/bible/149/${USFM[b]}.${c}.RVR1960`;
 /* Citas */
@@ -113,8 +113,10 @@ function segs(r){const[b,x]=r.split('|'),o=[];let lc=0;for(const p of x.split(',
  lc=c2;for(let c=c1;c<=c2;c++)o.push([+b,c,c==c1&&v1||1,c==c2&&v2||L[b][1][c-1]])}return o}
 const nom=r=>{const[b,x]=r.split('|');return(b==18&&!x.includes('-')?'Salmo':L[b][0])+' '+x.replace(/-/g,'–').replace(/,/g,', ')};
 const mins=r=>Math.max(1,Math.round(segs(r).reduce((n,[b,c,a,z])=>n+L[b][2][c-1]*(z-a+1)/L[b][1][c-1],0)/150+.5));
-const luz=(b,c)=>{const d=D[`r-${b}-${c}`];if(!d)return 0;const t=L[b][1][c-1],s=new Set;d.v.forEach(([a,z])=>{for(let i=a;i<=z;i++)s.add(i)});return s.size/t};
-const leida=r=>segs(r).every(([b,c,a,z])=>{const v=D[`r-${b}-${c}`]?.v||[];for(let i=a;i<=z;i++)if(!v.some(([p,q])=>p<=i&&i<=q))return false;return true});
+/* Capítulos que en la RV1909 tenían un versículo menos: lo leído antes cuenta completo. */
+const VIEJO={'3-12':15,'3-29':39,'8-23':28,'9-20':25,'13-33':24,'17-35':15,'17-38':38,'17-40':19,'27-11':11,'31-1':16,'43-19':40,'46-13':13};
+const luz=(b,c)=>{const d=D[`r-${b}-${c}`];if(!d)return 0;const t=L[b][1][c-1],s=new Set;d.v.forEach(([a,z])=>{if(a==1&&z==VIEJO[b+'-'+c])z=t;for(let i=a;i<=z;i++)s.add(i)});return s.size/t};
+const leida=r=>segs(r).every(([b,c,a,z])=>{if(luz(b,c)>=1)return true;const v=D[`r-${b}-${c}`]?.v||[];for(let i=a;i<=z;i++)if(!v.some(([p,q])=>p<=i&&i<=q))return false;return true});
 const cas=id=>D['c-'+id]||{k:'c',n:0};
 function encendidos(){let n=0;for(const k in D)if(D[k].k=='r'){const[,b,c]=k.split('-');if(luz(+b,+c)>=1)n++}return n}
 
@@ -159,7 +161,7 @@ function libro(b){if(!L[b])return ir('mapa');const l=L[b];$('libro').innerHTML=`
 
 /* Notas */
 function notas(){const N=Object.entries(D).filter(([,d])=>d.k=='n').sort((a,b)=>b[1].t-a[1].t),v=N.filter(([,d])=>!filtro||d.tema==filtro);
- $('notas').innerHTML=`<div class="cab"><h1>Tus notas</h1><p class="soft">${N.length?'Ordenadas por tema, listas para una clase o una predicación.':'Aún no hay ninguna. Mientras lees, toca «Escribir una nota».'}</p></div>${N.length?`<div class="pick">${['',...TEMAS].map(t=>`<button data-filtro="${t}" aria-pressed="${t==filtro}">${t||'Todas'}</button>`).join('')}</div>`:''}${v.map(([id,d])=>`<article class="nota"><p class="tipo">${esc(d.tema)}</p>${d.v?`<blockquote><span>${esc(d.v)}</span></blockquote>`:''}<p class="small soft">${esc(d.c)}, ${d.ver||'RV1909'}</p>${d.x?`<p style="margin-top:8px">${esc(d.x)}</p>`:''}<div class="row"><button class="alt" style="padding-left:0" data-copia="${id}">Copiar</button><button class="alt" data-edita="${id}">Editar</button><button class="alt" data-borra="${id}">Borrar</button></div></article>`).join('')||(N.length?'<p class="soft" style="padding:24px 0">No hay notas con este tema.</p>':'')}${SOLA?`<div class="fin" style="margin-top:34px"><h3>Respaldo</h3><p class="small soft">Tus lecturas y notas se guardan solo en este equipo. Guarda una copia de vez en cuando o úsala para pasarlas a otro.</p><div class="row"><button class="alt" style="padding-left:0" data-respalda="1">Guardar copia</button><button class="alt" data-restaura="1">Restaurar copia</button></div></div>`:''}`}
+ $('notas').innerHTML=`<div class="cab"><h1>Tus notas</h1><p class="soft">${N.length?'Ordenadas por tema, listas para una clase o una predicación.':'Aún no hay ninguna. Mientras lees, toca un versículo y escribe lo que te dijo.'}</p></div>${N.length?`<div class="pick">${['',...TEMAS].map(t=>`<button data-filtro="${t}" aria-pressed="${t==filtro}">${t||'Todas'}</button>`).join('')}</div>`:''}${v.map(([id,d])=>`<article class="nota"><p class="tipo">${esc(d.tema)}</p>${d.v?`<blockquote><span>${esc(d.v)}</span></blockquote>`:''}<p class="small soft">${esc(d.c)}${d.v?', '+esc(d.ver||'RV1909'):''}</p>${d.x?`<p style="margin-top:8px">${esc(d.x)}</p>`:''}<div class="row"><button class="alt" style="padding-left:0" data-copia="${id}">Copiar</button><button class="alt" data-edita="${id}">Editar</button><button class="alt" data-borra="${id}">Borrar</button></div></article>`).join('')||(N.length?'<p class="soft" style="padding:24px 0">No hay notas con este tema.</p>':'')}${SOLA?`<div class="fin" style="margin-top:34px"><h3>Respaldo</h3><p class="small soft">Tus lecturas y notas se guardan solo en este equipo. Guarda una copia de vez en cuando o úsala para pasarlas a otro.</p><div class="row"><button class="alt" style="padding-left:0" data-respalda="1">Guardar copia</button><button class="alt" data-restaura="1">Restaurar copia</button></div></div>`:''}`}
 
 /* Respaldo (solo fuera de Claude) */
 async function respalda(){const h=new Date(),n=`lumbrera-${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}.json`,f=new File([JSON.stringify({app:'lumbrera',datos:D})],n,{type:'application/json'});
@@ -174,24 +176,21 @@ async function restaura(f){try{const j=JSON.parse(await f.text());if(j.app!='lum
 
 /* Lector */
 function abre(s){origen=location.hash.slice(1)||'hoy';if(origen=='leer')origen='hoy';cur={s,o:origen,y:0};ls.s('cur',cur);if(location.hash=='#leer')leer();else location.hash='leer'}
-async function carga(b){if(textos[b])return textos[b];const r=await fetch(`b/${b}.json`);if(!r.ok)throw 0;return textos[b]=await r.json()}
+async function carga(b){if(textos[b])return textos[b];const r=await fetch(`rvg/${b}.json`);if(!r.ok)throw 0;return textos[b]=await r.json()}
+const b18=b=>b==18?'Salmo':L[b][0];
 async function leer(){if(!cur)return ir('hoy');const yo=cur,s=info(cur.s),S=segs(s.r);origen=cur.o||'hoy';sel.clear();$('anotar').hidden=true;$('cita').textContent=nom(s.r);$('luego').innerHTML='';
- $('antes').innerHTML=`<p class="tipo">${s.tipo}</p><h1>${esc(s.t)}</h1>${s.c?`<p>${esc(s.c)}</p>`:''}<p class="small soft" style="margin-top:8px">Unos ${mins(s.r)} min.${yo.v09?' Toca un versículo para anotarlo.':''}</p>`;
- $('menos').hidden=$('mas').hidden=!yo.v09;
- if(!yo.v09){const C=[];S.forEach(([b,c,a,z])=>{const u=C.at(-1),t=a==1&&z==L[b][1][c-1]?'':a==z?`${a}`:`${a} al ${z}`;if(u&&u[1]==c)u[2]+=' y '+t;else C.push([b,c,t])});
- $('texto').innerHTML=C.map(([b,c,t])=>`<a class="lee${yo.ab?.includes(c)?' ya':''}" data-c="${c}" href="${url60(b,c)}" target="_blank" rel="noopener"><b>${b==18?'Salmo':L[b][0]} ${c}</b>${t?`Versículos ${t}. `:''}Leer en RVR1960</a>`).join('')+'<p class="small soft" style="cursor:auto;font-family:&quot;Source Sans 3&quot;,Calibri,sans-serif">Se abre en YouVersion. Cuando termines, vuelve aquí.</p>';
- yo.fin?cierre():$('luego').innerHTML='<div class="row"><button class="go" data-fin="1">Terminé de leer</button><button class="alt" data-nota60="1">Escribir una nota</button></div><button class="small soft" data-v09="1">¿No abre YouVersion? Leer aquí la RV1909</button>';scrollTo(0,yo.y||0);return}
+ $('antes').innerHTML=`<p class="tipo">${origen.startsWith('libro')?'Desde tu mapa':s.tipo}</p><h1>${esc(s.t)}</h1>${s.c?`<p>${esc(s.c)}</p>`:''}<p class="small soft" style="margin-top:8px">Unos ${mins(s.r)} min. Toca un versículo para anotarlo.</p><div class="cmp">${[...new Set(S.map(x=>x[1]))].map(c=>`<a href="${url60(S[0][0],c)}" target="_blank" rel="noopener">${b18(S[0][0])} ${c} en RVR1960</a>`).join('')}</div>`;
  $('texto').style.fontSize=tam+'px';$('texto').innerHTML='<p>Abriendo el texto…</p>';
  try{const T=await carga(S[0][0]);if(cur!==yo)return;
- $('texto').innerHTML=S.map(([b,c,a,z],i)=>(S.length>1&&(!i||S[i-1][1]!=c)?`<h3>${b==18?'Salmo':L[b][0]} ${c}</h3>`:'')+T[c-1].slice(a-1,z).map((v,j)=>`<p role="button" tabindex="0" aria-pressed="false" data-v="${c}:${a+j}"><sup>${a+j}</sup>${esc(v)}</p>`).join('')).join('')}
+ $('texto').innerHTML=S.map(([b,c,a,z],i)=>(S.length>1&&(!i||S[i-1][1]!=c)?`<h3>${b==18?'Salmo':L[b][0]} ${c}</h3>`:'')+T[c-1].slice(a-1,z).map((v,j)=>(TIT[`${b}-${c}-${a+j}`]?`<p class="tit">${esc(TIT[`${b}-${c}-${a+j}`])}</p>`:'')+`<p role="button" tabindex="0" aria-pressed="false" data-v="${c}:${a+j}"><sup>${a+j}</sup>${esc(v)}</p>`).join('')).join('')+'<div class="cred">Reina Valera Gómez © 2004, 2010, 2023 Dr. Humberto Gómez Caballero. Distribución gratuita, sin cambios.</div>'}
  catch{if(cur===yo)$('texto').innerHTML='<p>No se pudo abrir el texto. Revisa la conexión.</p><button class="go" data-reintenta="1">Intentar de nuevo</button>';return}
- yo.fin?cierre():$('luego').innerHTML=`<div class="row"><button class="go" data-fin="1">Terminé de leer</button><button class="alt" data-v60="1">Volver a la RVR1960</button></div>`;scrollTo(0,yo.y||0)}
+ yo.fin?cierre():$('luego').innerHTML=`<div class="row"><button class="go" data-fin="1">Terminé de leer</button><button class="alt" data-nota60="1">Escribir una nota</button></div>`;scrollTo(0,yo.y||0)}
 function marca(){const s=info(cur.s),t=Date.now();segs(s.r).forEach(([b,c,a,z])=>{const id=`r-${b}-${c}`,v=D[id]?.v||[];if(!v.some(([p,q])=>p<=a&&q>=z))pon(id,{k:'r',v:[...v,[a,z]],t})});
  if(s.caso){const d=cas(s.caso.id);pon('c-'+s.caso.id,{...d,n:Math.max(d.n,cur.s.i+1),t})}cur.fin=1;ls.s('cur',cur);sug=null;cierre()}
 function cierre(){const s=info(cur.s),S=segs(s.r),c=s.caso,i=cur.s.i,sig=c&&c.s[i+1],ll=S.filter(([b,c])=>luz(b,c)>=1).length;let h=`<p class="tipo">${ll?(S.length>1?'Capítulos encendidos en tu mapa':'Capítulo encendido en tu mapa'):'Guardado en tu mapa'}</p><h2>${esc(s.q)}</h2>`;
  if(c)h+=sig?hip(c)+`<p>${esc(c.s[i].g)}</p><div class="row"><button class="go" data-pista="${i+1}">Siguiente pista (${mins(sig.r)} min)</button><button class="alt" data-ir="hoy">Lo dejo aquí</button></div>`:fin(c)+`<button class="go" data-ir="casos">Ver otras investigaciones</button>`;
  else{const[b,x]=s.r.split('|');h+=`<div class="row"><button class="go" data-ir="${cur.s.k=='x'?origen:'hoy'}">Listo</button>${cur.s.k=='x'&&L[b][1][+x]?`<button class="alt" data-cap="${b}|${+x+1}">Seguir con el ${+x+1}</button>`:''}</div>`}
- $('luego').innerHTML=h+(cur.v09?'':'<button class="alt" style="padding-left:0" data-nota60="1">Escribir una nota</button>')}
+ $('luego').innerHTML=h+'<button class="alt" style="padding-left:0" data-nota60="1">Escribir una nota</button>'}
 function seleccion(){const k=[...sel].sort((a,b)=>{const[p,q]=a.split(':'),[r,s]=b.split(':');return p-r||q-s});$('anotar').hidden=!k.length;$('selec').textContent=k.length==1?'1 versículo':k.length+' versículos';return k}
 function citaDe(k){const b=+info(cur.s).r.split('|')[0],o={};k.forEach(x=>{const[c,v]=x.split(':');(o[c]??=[]).push(+v)});return(b==18?'Salmo':L[b][0])+' '+Object.entries(o).map(([c,v])=>{const g=[];v.forEach(n=>{const u=g.at(-1);u&&u[1]==n-1?u[1]=n:g.push([n,n])});return c+':'+g.map(([a,z])=>a==z?a:a+'–'+z).join(', ')}).join('; ')}
 function dialogo(d){nota=d;$('dt').textContent=d.id?'Editar nota':'Nueva nota';$('dc').value=d.c;$('dv').hidden=!d.v;$('dv').innerHTML=`<span>${esc(d.v.length>220?d.v.slice(0,220)+'…':d.v)}</span>`;$('dx').value=d.x||'';temas();$('dlg').showModal()}
@@ -209,7 +208,7 @@ addEventListener('hashchange',pinta);
 let sc;addEventListener('scroll',()=>{clearTimeout(sc);sc=setTimeout(()=>{if(!$('leer').hidden&&cur){cur.y=scrollY;ls.s('cur',cur)}},300)},{passive:true});
 function toca(p){const k=p.dataset.v;sel.has(k)?sel.delete(k):sel.add(k);p.setAttribute('aria-pressed',sel.has(k));seleccion()}
 document.addEventListener('keydown',e=>{if((e.key==' '||e.key=='Enter')&&e.target.dataset?.v){e.preventDefault();toca(e.target)}});
-document.addEventListener('click',e=>{const a=e.target.closest('.lee');if(a){a.classList.add('ya');cur.ab=[...new Set([...(cur.ab||[]),+a.dataset.c])];ls.s('cur',cur);return}const t=e.target.closest('button,[data-v]');if(!t)return;const d=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-v]');if(!t)return;const d=t.dataset;
  if(d.v)return toca(t);
  if(d.ir)return ir(d.ir);
  if(d.min){min=+d.min;ls.s('min',min);sug=null;return hoy()}
@@ -219,12 +218,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('.lee');if(a){a.c
  if(d.cap){const o=origen,enL=!$('leer').hidden;abre({k:'x',r:d.cap});if(enL){cur.o=o;ls.s('cur',cur)}return}
  if(d.fin)return marca();
  if(d.reintenta)return leer();
- if(d.v09||d.v60){cur.v09=d.v09?1:0;cur.y=0;ls.s('cur',cur);return leer()}
- if(d.nota60)return dialogo({v:'',ver:'RVR1960',c:nom(info(cur.s).r),tema:ls.g('tema','Personal'),x:ls.g('borrador','')});
+ if(d.nota60)return dialogo({v:'',ver:'',c:nom(info(cur.s).r),tema:ls.g('tema','Personal'),x:ls.g('borrador','')});
  if(d.hip){const[id,i]=d.hip.split(':');pon('c-'+id,{...cas(id),h:+i});t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==t));return}
  if('filtro'in d){filtro=d.filtro;return notas()}
  if(d.tema){nota.tema=d.tema;return temas()}
- if(d.copia){const n=D[d.copia];navigator.clipboard.writeText(`${n.v?n.v+'\n':''}${n.c} (${n.ver||'RV1909'})${n.x?'\n\n'+n.x:''}`).then(()=>aviso('Nota copiada'),()=>aviso('No se pudo copiar'));return}
+ if(d.copia){const n=D[d.copia];navigator.clipboard.writeText(`${n.v?n.v+'\n':''}${n.c}${n.v?` (${n.ver||'RV1909'})`:''}${n.x?'\n\n'+n.x:''}`).then(()=>aviso('Nota copiada'),()=>aviso('No se pudo copiar'));return}
  if(d.respalda)return respalda();
  if(d.restaura)return $('arch').click();
  if(d.edita)return dialogo({...D[d.edita],id:d.edita});
@@ -233,9 +231,9 @@ $('arch').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restaura
 $('volver').onclick=()=>ir(origen);
 const letra=n=>{tam=Math.min(28,Math.max(15,tam+n));ls.s('tam',tam);$('texto').style.fontSize=tam+'px'};$('menos').onclick=()=>letra(-1);$('mas').onclick=()=>letra(1);
 const limpia=()=>{sel.clear();document.querySelectorAll('#texto [aria-pressed=true]').forEach(p=>p.setAttribute('aria-pressed',false));seleccion()};$('quitar').onclick=limpia;
-$('abrir').onclick=()=>{const k=seleccion(),T=textos[+info(cur.s).r.split('|')[0]];dialogo({v:k.map(x=>{const[c,v]=x.split(':');return T[c-1][v-1]}).join(' '),c:citaDe(k),tema:ls.g('tema','Personal'),x:ls.g('borrador','')})};
+$('abrir').onclick=()=>{const k=seleccion(),T=textos[+info(cur.s).r.split('|')[0]];dialogo({v:k.map(x=>{const[c,v]=x.split(':');return T[c-1][v-1]}).join(' '),c:citaDe(k),ver:'RVG',tema:ls.g('tema','Personal'),x:ls.g('borrador','')})};
 $('dx').oninput=()=>{if(!nota.id)ls.s('borrador',$('dx').value)};$('dno').onclick=()=>$('dlg').close();
 $('dsi').onclick=()=>{const{id,...n}=nota,t=Date.now();ls.s('tema',n.tema);pon(id||'n-'+t,{...n,k:'n',c:$('dc').value.trim()||n.c,x:$('dx').value.trim(),t:n.t||t});if(!id)ls.s('borrador','');$('dlg').close();if(id)notas();else{limpia();aviso('Nota guardada')}};
-fetch('libros.json').then(r=>r.json()).then(j=>{L=j;pinta();conecta()}).catch(()=>{$('carta').innerHTML='<h2>No se pudo abrir la Biblia</h2><p>Revisa la conexión y vuelve a entrar.</p>'});
+Promise.all(['libros.json','titulos.json'].map(u=>fetch(u).then(r=>r.json()))).then(([j,t])=>{L=j;TIT=t;pinta();conecta()}).catch(()=>{$('carta').innerHTML='<h2>No se pudo abrir la Biblia</h2><p>Revisa la conexión y vuelve a entrar.</p>'});
 }if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
