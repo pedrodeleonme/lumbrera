@@ -33,7 +33,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outlin
 </style>
 <section id="hoy">
 <header><svg id="cielo" viewBox="0 0 700 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="t"><div class="w"><h1>Lumbrera</h1><p id="cuenta"></p></div></div></header>
-<div class="w" style="padding-top:20px"><p><b>¿Cuánto tiempo tienes?</b></p><div id="tiempo"></div><div id="carta" aria-live="polite"></div><button id="sigue" hidden></button></div>
+<div class="w" style="padding-top:20px"><div id="puerta"></div><p><b>¿Cuánto tiempo tienes?</b></p><div id="tiempo"></div><div id="carta" aria-live="polite"></div><button id="sigue" hidden></button></div>
 </section>
 
 <style>
@@ -43,6 +43,17 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outlin
 .pista{display:grid;grid-template-columns:24px 1fr;gap:4px 12px;padding:14px 0;width:100%}.pista i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--soft);margin-top:5px}.pista.si i{background:var(--gold);border-color:var(--goldink)}
 .hip{margin:22px 0}.hip .pick{flex-direction:column;margin-top:10px}.fin{border-top:2px solid var(--gold);margin-top:20px;padding-top:18px}.fin p{margin-top:10px}
 </style>
+<style>
+#puerta button{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;width:100%;padding:4px 0 18px;margin-bottom:20px;border-bottom:1px solid var(--line)}#puerta b{font-size:19px;color:var(--blue)}#puerta button>span:last-child{color:var(--goldink);font-weight:600}
+#pausa .vs{font:19px/1.75 Georgia,serif;margin:20px 0}#pausa .vs sup,.falta sup{color:var(--goldink);font:600 13px "Source Sans 3",sans-serif;margin-right:5px}#pausa .vs p{margin-bottom:8px}
+#listo{position:relative;overflow:hidden;width:100%}#listo:disabled{background:var(--verse);color:var(--ink)}#listo i{position:absolute;inset:auto auto 0 0;height:5px;background:var(--gold)}
+.ops{display:grid;gap:10px;margin:18px 0}.ops button,.ops a{display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--line);border-radius:14px;padding:12px 18px;min-height:54px;color:inherit;text-decoration:none;font-weight:600}.ops a{background:var(--fill);border-color:var(--fill);color:#fff}.ops a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.falta{font:20px/1.6 Georgia,serif;margin:16px 0}.semana{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0;padding:16px 0;border-block:1px solid var(--line)}.semana b{display:block;font:600 32px/1.1 var(--serif);color:var(--blue)}
+.pasosg{padding-left:24px;margin:12px 0 26px}.pasosg li{margin-bottom:12px;padding-left:4px}.pasosg li::marker{color:var(--goldink);font-weight:600}.cop{display:flex;gap:10px;align-items:center;margin-top:6px}.cop code{flex:1;background:var(--verse);padding:9px 12px;border-radius:8px;overflow-wrap:anywhere;font-size:15px}
+#libroP{width:100%;height:48px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+</style>
+<section id="pausa" class="w" hidden></section>
+<section id="guia" class="w" hidden></section>
 <section id="casos" class="w" hidden></section>
 <section id="caso" class="w" hidden></section>
 
@@ -140,7 +151,7 @@ function sortea(){const o=propuestas(),v=ls.g('vistas',[]),nu=o.filter(s=>!v.inc
 function info(s){if(s.k=='l'){const[tipo,r,t,g,c,q]=LECTURAS[s.i];return{tipo,r,t,g,c,q}}
  if(s.k=='c'){const c=CASOS.find(c=>c.id==s.id),p=c.s[s.i];return{tipo:`Investigación, pista ${s.i+1} de ${c.s.length}`,r:p.r,t:p.t,g:s.i?c.s[s.i-1].g:c.p,sub:s.i?c.p:c.i,c:p.c,q:p.q,caso:c}}
  return{tipo:'Un capítulo al azar',r:s.r,t:nom(s.r),g:'Nadie lo escogió por ti. Ábrelo y mira qué sale.',c:'',q:'¿Qué frase te llevas de este capítulo?'}}
-function hoy(){const n=encendidos();cielo();$('cuenta').textContent=n?`${n} de 1,189 capítulos encendidos`:'Cada capítulo que leas enciende una estrella';
+function hoy(){puerta();const n=encendidos();cielo();$('cuenta').textContent=n?`${n} de 1,189 capítulos encendidos`:'Cada capítulo que leas enciende una estrella';
  $('tiempo').innerHTML=[3,10,20].map(m=>`<button data-min="${m}" aria-pressed="${m==min}"><b>${m}</b>minutos</button>`).join('');
  if(!sug)sortea();const s=info(sug),m=mins(s.r);
  $('carta').innerHTML=`<p class="tipo">${s.tipo}</p><h2>${esc(s.g)}</h2>${s.sub?`<p>${esc(s.sub)}</p>`:''}<p class="soft">${m==1?'1 minuto':m+' minutos'} aprox.</p><div class="row"><button class="go" data-leer="1">Leer ahora</button><button class="alt" data-otra="1">Otra</button></div>`;
@@ -168,9 +179,11 @@ async function respalda(){const h=new Date(),n=`lumbrera-${h.getFullYear()}-${St
  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return aviso('Copia lista')}catch(e){if(e.name=='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);aviso('Copia descargada')}
 async function restaura(f){try{const j=JSON.parse(await f.text());if(j.app!='lumbrera'||!j.datos)throw 0;let n=0;
- for(const[id,v]of Object.entries(j.datos)){if(!/^[rcn]-[\w-]+$/.test(id)||v?.k!=id[0])continue;const a=D[id];
+ for(const[id,v]of Object.entries(j.datos)){if(!/^[rcnsu]-[\w-]+$/.test(id)||v?.k!=id[0])continue;const a=D[id];
   if(v.k=='r'){if(!Array.isArray(v.v)||!v.v.every(x=>Array.isArray(x)&&x.length==2&&x.every(Number.isInteger)))continue;D[id]={k:'r',t:+v.t||0,v:[...(a?.v||[]),...v.v].filter((x,i,y)=>y.findIndex(z=>z+''==x+'')==i)}}
   else if(v.k=='n'){if(!a)D[id]={k:'n',t:+v.t||0,...Object.fromEntries(['v','c','x','tema','ver'].map(k=>[k,String(v[k]??'')]))}}
+  else if(v.k=='u'){D[id]={k:'u',t:+v.t||0,l:Math.max(+v.l||0,a?.l||0),d:Math.max(+v.d||0,a?.d||0),no:Math.max(v.no|0,a?.no||0)}}
+  else if(v.k=='s'){if(!a&&L[v.b]&&L[v.b][1][v.c-1]>=v.v)D[id]={k:'s',b:v.b|0,c:v.c|0,v:v.v|0,t:+v.t||0}}
   else if(!a||(v.n|0)>a.n)D[id]={k:'c',n:v.n|0,t:+v.t||0,...(Number.isInteger(v.h)?{h:v.h}:{})};n++}
  guarda();sug=null;notas();aviso(n?'Copia restaurada':'La copia estaba vacía')}catch{aviso('Ese archivo no es una copia de Lumbrera')}}
 
@@ -197,20 +210,65 @@ function dialogo(d){nota=d;$('dt').textContent=d.id?'Editar nota':'Nueva nota';$
 const temas=()=>$('dtemas').innerHTML=TEMAS.map(t=>`<button data-tema="${t}" aria-pressed="${t==nota.tema}">${t}</button>`).join('');
 let av;function aviso(t,f){clearTimeout(av);$('aviso').innerHTML=`<span>${t}</span>`+(f?'<button>Deshacer</button>':'');if(f)$('aviso').lastChild.onclick=()=>{f();$('aviso').hidden=true};$('aviso').hidden=false;av=setTimeout(()=>$('aviso').hidden=true,5000)}
 
+/* Pausa: leer un trozo antes de abrir otra app. Lumbrera no puede bloquear nada: lo hace una automatización de Atajos,
+   que mira la fecha guardada en lumbrera.txt. Aquí se lee, se comprueba y se le pasa al atajo la hora en que vence el permiso. */
+const APPS={instagram:['Instagram','instagram://'],facebook:['Facebook','fb://'],youtube:['YouTube','youtube://'],tiktok:['TikTok','snssdk1233://'],x:['X','twitter://']};
+const CAMBIO=[[5,10,'Unos 5 versículos'],[10,20,'Unos 10 versículos'],[0,30,'Un capítulo']];
+let PJ={on:0,apps:['instagram','facebook','youtube'],cam:0,...ls.g('pausa',{})},pz=null,reloj=null;const pGuarda=()=>ls.s('pausa',PJ);
+const pase=()=>{const t=ls.g('pase',0);return t>Date.now()?t:0},hora=t=>new Date(t).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'});
+const hoyId=(n=0)=>{const d=new Date;d.setDate(d.getDate()-n);return`u-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const suma=x=>{const id=hoyId(),o=D[id]||{k:'u',l:0,d:0,no:0},n={...o,t:Date.now()};for(const k in x)n[k]=(n[k]||0)+x[k];pon(id,n)};
+const sitio=()=>{const s=D['s-1'];return s&&L[s.b]?s:{k:'s',b:40,c:1,v:1}};
+function trozo(){const{b,c,v}=sitio(),t=L[b][1][c-1],n=CAMBIO[PJ.cam][0]||t;let z=Math.min(t,v+n-1);if(t-z<3)z=t;return{b,c,a:v,z}}
+function avanza(x){let{b,c,z}=x,v=z+1;if(v>L[b][1][c-1]){v=1;c++}if(c>L[b][1].length){c=1;b=(b+1)%66}pon('s-1',{k:'s',b,c,v,t:Date.now()})}
+const refP=x=>`${b18(x.b)} ${x.c}:${x.a}${x.z>x.a?'–'+x.z:''}`;
+function puerta(){const t=pase();$('puerta').innerHTML=PJ.on?`<button data-ir="pausa"><span><b>${t?`Abierto hasta las ${hora(t)}`:'Leer para desbloquear'}</b><br><span class="soft">${t?'Tus apps están disponibles':`Vas por ${b18(sitio().b)} ${sitio().c}`}</span></span><span>${t?'Ver':'Leer'}</span></button>`:`<button data-ir="guia"><span><b>Lee antes de abrir Instagram</b><br><span class="soft">Nuevo: cambia tiempo de redes por Palabra</span></span><span>Ver</span></button>`}
+function semana(){let l=0,d=0,no=0;for(let i=0;i<7;i++){const o=D[hoyId(i)];if(o){l+=o.l||0;d+=o.d||0;no+=o.no||0}}return l||d||no?`<div class="semana"><div><b>${Math.max(l?1:0,Math.round(l/60))} min</b>leyendo para desbloquear, en 7 días</div><div><b>${d} min</b>desbloqueados en otras apps</div></div>${no?`<p class="soft">${no==1?'Una vez':no+' veces'} leíste y preferiste no abrirlas.</p>`:''}`:''}
+function pausa(){clearInterval(reloj);if(pase()&&!pz)return permiso();if(!pz)pz={...trozo(),f:'lee',t:0};pz.f=='lee'?pLee():pz.f=='duda'?pDuda():permiso()}
+async function pLee(){const x=pz;$('pausa').innerHTML=`<div class="cab"><p class="tipo">Antes de seguir, un momento</p><h1>${refP(x)}</h1></div><div class="vs">Abriendo el texto…</div>`;let T;try{T=await carga(x.b)}catch{$('pausa').querySelector('.vs').innerHTML='<p>No se pudo abrir el texto. Revisa la conexión.</p><button class="go" data-pz="otra">Intentar de nuevo</button>';return}if(pz!==x||$('pausa').hidden)return;
+ const v=x.vs=T[x.c-1].slice(x.a-1,x.z),seg=Math.max(8,Math.round(v.join(' ').split(' ').length/5.5));x.seg=seg;
+ $('pausa').innerHTML=`<div class="cab"><p class="tipo">Antes de seguir, un momento</p><h1>${refP(x)}</h1></div><div class="vs">${v.map((y,i)=>`<p><sup>${x.a+i}</sup>${esc(y)}</p>`).join('')}</div><p class="small soft" style="margin-bottom:16px">Reina Valera Gómez © Dr. Humberto Gómez Caballero.</p><button class="go" id="listo" data-pz="leido" disabled><span>Lee con calma</span><i></i></button><div class="row" style="margin-top:10px"><button class="alt" data-ir="guia">Ajustes</button><button class="alt" data-ir="hoy">Ahora no</button></div>`;
+ let u=Date.now();const f=()=>{const b=$('listo');if(!b||pz!==x||$('pausa').hidden)return clearInterval(reloj);const n=Date.now();if(!document.hidden)x.t+=Math.min(n-u,1500);u=n;const k=Math.min(1,x.t/1000/seg);b.lastChild.style.width=k*100+'%';if(k>=1){b.disabled=false;b.firstChild.textContent='Ya lo leí';b.lastChild.style.width=0}};clearInterval(reloj);reloj=setInterval(f,250);f()}
+const plano=w=>w.toLowerCase().replace(/[^a-záéíóúüñ]/g,'');
+function pDuda(){const x=pz;if(!x.q){const P=[];x.vs.forEach((v,i)=>v.split(' ').forEach((w,j)=>{if(plano(w).length>4)P.push([i,j,plano(w)])}));const e=P[Math.floor(Math.random()*P.length)]||[0,0,plano(x.vs[0].split(' ')[0])],o=[...new Set([...P.map(y=>y[2]).sort(()=>Math.random()-.5),'camino','corazón','palabra'])].filter(w=>w!=e[2]&&!x.vs[e[0]].split(' ').map(plano).includes(w)).slice(0,2);x.q={i:e[0],j:e[1],w:e[2],o:[e[2],...o].sort(()=>Math.random()-.5)}}
+ const q=x.q,w=x.vs[q.i].split(' ');$('pausa').innerHTML=`<div class="cab"><p class="tipo">${refP(x)}</p><h1>¿Qué palabra falta?</h1></div><p class="falta"><sup>${x.a+q.i}</sup>${w.map((y,j)=>j==q.j?'<b>_______</b>':esc(y)).join(' ')}</p><div class="ops">${q.o.map(y=>`<button data-falta="${esc(y)}">${esc(y)}</button>`).join('')}</div><button class="alt" style="padding-left:0" data-pz="otra">Volver a leer</button>`;scrollTo(0,0)}
+function pBien(){const x=pz,t=Date.now(),id=`r-${x.b}-${x.c}`,v=D[id]?.v||[];if(!v.some(([p,q])=>p<=x.a&&q>=x.z)){/* une tramos seguidos para no acumular */const n=[...v,[x.a,x.z]].sort((a,b)=>a[0]-b[0]).reduce((o,[a,z])=>{const u=o.at(-1);u&&a<=u[1]+1?u[1]=Math.max(u[1],z):o.push([a,z]);return o},[]);pon(id,{k:'r',v:n,t})}
+ suma({l:Math.min(Math.round(x.t/1000),x.seg*4)});avanza(x);ls.s('gana',(ls.g('gana',0)||0)+CAMBIO[PJ.cam][1]);x.f='ok';pausa();scrollTo(0,0)}
+function permiso(){const t=pase(),g=ls.g('gana',0),A=PJ.apps.filter(a=>APPS[a]);$('pausa').innerHTML=`<div class="cab"><p class="tipo">${pz?refP(pz)+', leído':'Tus apps están abiertas'}</p><h1>${t&&!g?`Hasta las ${hora(t)}`:`Ganaste ${g} minutos`}</h1><p>${t&&!g?'Cuando se acabe el tiempo, toca leer otro poco.':'Empiezan a contar cuando abras la app.'}</p></div><div class="ops">${A.map(a=>`<a href="#" data-abre="${a}">Abrir ${APPS[a][0]}<span>${g||Math.ceil((t-Date.now())/60000)} min</span></a>`).join('')}<button data-pz="sigue">Mejor sigo leyendo</button>${g?'<button data-pz="no">Ya no quiero abrirlas</button>':''}</div>${semana()}<button class="alt" style="padding-left:0" data-ir="guia">Ajustes</button>`}
+function enlace(hasta,volver){return`shortcuts://x-callback-url/run-shortcut?name=${encodeURIComponent('Lumbrera Abrir')}&input=text&text=${encodeURIComponent(new Date(hasta).toISOString().replace(/\.\d+/,''))}${volver?'&x-success='+encodeURIComponent(volver):''}`}
+function abreApp(a,el){const g=ls.g('gana',0),h=Math.max(pase(),Date.now())+g*60000;if(g){suma({d:g});ls.s('gana',0)}ls.s('pase',h);el.href=enlace(h,APPS[a][1]);pz=null;setTimeout(()=>{if(!$('pausa').hidden)permiso()},1500)}
+const DIR='webapp://'+location.host+location.pathname.replace(/index\.html$/,'')+'#pausa',cop=t=>`<div class="cop"><code>${esc(t)}</code><button class="alt" data-cop="${esc(t)}">Copiar</button></div>`;
+function guia(){const n=sitio();$('guia').innerHTML=`<div class="cab"><button class="alt" style="padding-left:0" data-ir="hoy">← Hoy</button><h1>Primero la Palabra</h1><p>Al abrir Instagram u otra app, el iPhone te trae aquí. Lees un poco y ganas minutos para usarla.</p></div>
+ <h3 style="margin:14px 0 10px">Qué apps</h3><div class="pick">${Object.entries(APPS).map(([k,[t]])=>`<button data-papp="${k}" aria-pressed="${PJ.apps.includes(k)}">${t}</button>`).join('')}</div>
+ <h3 style="margin:26px 0 0">Cuánto lees y cuánto ganas</h3><div class="ops" style="margin-top:10px">${CAMBIO.map(([,m,t],i)=>`<button data-cam="${i}" aria-pressed="${PJ.cam==i}" style="${PJ.cam==i?'background:var(--fill);color:#fff;border-color:var(--fill)':''}">${t}<span>${m} min</span></button>`).join('')}</div>
+ <h3 style="margin:26px 0 4px"><label for="libroP">Qué libro vas leyendo</label></h3><p class="soft small" style="margin-bottom:10px">Sigue donde quedaste. Poco a poco lo terminas, y se enciende en tu mapa.</p><select id="libroP">${L.map((l,i)=>`<option value="${i}" ${i==n.b?'selected':''}>${l[0]}</option>`).join('')}</select>
+ <div class="row" style="margin-top:22px"><button class="go" data-pz="${PJ.on?'apaga':'activa'}">${PJ.on?'Ocultar de la portada':'Mostrar en la portada'}</button><button class="alt" data-ir="pausa">Probar la lectura</button></div>
+ <h2 style="margin-top:38px">Conéctala con tu iPhone</h2><p style="margin-top:8px">Se hace una sola vez, en unos diez minutos, con la app <b>Atajos</b>. Los nombres pueden variar un poco según tu versión de iOS.</p>
+ <h3 style="margin-top:24px">1. El atajo que abre</h3><ol class="pasosg"><li>En Atajos, toca <b>+</b> y ponle este nombre exacto:${cop('Lumbrera Abrir')}</li><li>Añade la acción <b>Guardar archivo</b>. Lo que se guarda debe ser <b>Entrada del atajo</b>.</li><li>Despliega sus opciones: apaga <b>Preguntar dónde guardar</b>, deja la carpeta <b>Atajos</b> (o Shortcuts) y escribe en la ruta:${cop('lumbrera.txt')}</li><li>Activa <b>Sobrescribir si el archivo existe</b> y guarda.</li><li>Pruébalo. Si pide permiso, elige <b>Permitir siempre</b>.<div style="margin-top:8px"><a class="go" style="display:inline-block;text-decoration:none" href="#" data-prueba="1">Dar 1 minuto de prueba</a></div></li></ol>
+ <h3>2. La automatización que te trae</h3><ol class="pasosg"><li>En Atajos, ve a <b>Automatización</b>, toca <b>+</b> y elige <b>App</b>.</li><li>Selecciona Instagram y las demás. Marca solo <b>Se abre</b> y <b>Ejecutar inmediatamente</b>.</li><li>Elige <b>Nueva automatización vacía</b> y añade <b>Obtener archivo de la carpeta</b>: la misma carpeta, ruta <b>lumbrera.txt</b>, y apaga <b>Error si no se encuentra</b>.</li><li>Añade <b>Obtener fechas de la entrada</b>.</li><li>Añade <b>Si</b>: <b>Fechas</b>, <b>es posterior a</b>, <b>Fecha actual</b>. Dentro del Si, pon <b>Detener este atajo</b>. Deja vacío <b>De lo contrario</b>.</li><li>Después de <b>Fin del Si</b>, añade <b>Abrir URL</b> con esta dirección:${cop(DIR)}</li></ol>
+ <h3>3. Compruébalo</h3><ol class="pasosg"><li>Espera a que pase el minuto de prueba y abre Instagram. Debe traerte a Lumbrera.</li><li>Lee, responde y toca <b>Abrir Instagram</b>. Debe abrirse y dejarte ahí.</li><li>Si no llega a Lumbrera, cambia <b>Abrir URL</b> por <b>Abrir app</b> y busca Lumbrera en la lista.</li></ol>
+ <p class="soft">Es una pausa, no un candado: la app se asoma un instante, y tú puedes apagar la automatización cuando quieras. Tampoco te saca cuando se acaba el tiempo; te detiene la próxima vez que la abras.</p>${semana()}`}
+
 /* Navegación */
 const IC={hoy:['Hoy','<path d="M9 9h6l2 10H7ZM10 9V6a2 2 0 014 0v3M12 12v4"/>'],casos:['Investigar','<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/>'],mapa:['Mapa','<path d="M12 3l2.600 5.800 6.400.600-4.800 4.200 1.400 6.200L12 16.600 6.400 19.800l1.400-6.200L3 9.400l6.400-.600Z"/>'],notas:['Notas','<path d="M5 20l1-5L16.500 4.500l3.500 3.500L9.500 18.500ZM14 7l3.500 3.500"/>']};
-const V={hoy,casos,mapa,notas},SECS=['hoy','casos','caso','mapa','libro','notas','leer'];
+const V={pausa,guia,hoy,casos,mapa,notas},SECS=['hoy','pausa','guia','casos','caso','mapa','libro','notas','leer'];
 function ir(h){if(location.hash.slice(1)==h)pinta();else location.hash=h}
 let antes='';function pinta(){const h=location.hash.slice(1)||'hoy',[a,b]=h.split('-');let v=SECS.includes(a)?a:'hoy';SECS.forEach(s=>$(s).hidden=s!=v);$('nav').hidden=v=='leer';
  $('nav').innerHTML=Object.entries(IC).map(([k,[t,d]])=>`<button data-ir="${k}" ${k==v||k=='casos'&&v=='caso'||k=='mapa'&&v=='libro'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</button>`).join('');
- if(v=='leer')leer();else{v=='caso'?caso(b):v=='libro'?libro(+b):V[v]();if(h!=antes)scrollTo(0,0)}antes=h}
+ if(v=='leer')leer();else{if(v!='pausa'){clearInterval(reloj);if(pz?.f=='ok')pz=null}v=='caso'?caso(b):v=='libro'?libro(+b):V[v]();if(h!=antes)scrollTo(0,0)}antes=h}
 addEventListener('hashchange',pinta);
 let sc;addEventListener('scroll',()=>{clearTimeout(sc);sc=setTimeout(()=>{if(!$('leer').hidden&&cur){cur.y=scrollY;ls.s('cur',cur)}},300)},{passive:true});
 function toca(p){const k=p.dataset.v;sel.has(k)?sel.delete(k):sel.add(k);p.setAttribute('aria-pressed',sel.has(k));seleccion()}
 document.addEventListener('keydown',e=>{if((e.key==' '||e.key=='Enter')&&e.target.dataset?.v){e.preventDefault();toca(e.target)}});
-document.addEventListener('click',e=>{const t=e.target.closest('button,[data-v]');if(!t)return;const d=t.dataset;
+document.addEventListener('change',e=>{if(e.target.id=='libroP'){pon('s-1',{k:'s',b:+e.target.value,c:1,v:1,t:Date.now()});pz=null;aviso('Empiezas en '+L[+e.target.value][0]+' 1')}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||$('leer').hidden==false)return;if(!$('pausa').hidden&&(!pz||pz.f=='ok'))pausa();else if(!$('hoy').hidden)puerta()});
+document.addEventListener('click',e=>{const an=e.target.closest('a[data-abre],a[data-prueba]');if(an){if(an.dataset.abre)abreApp(an.dataset.abre,an);else{const h=Date.now()+60000;ls.s('pase',h);an.href=enlace(h)}return}const t=e.target.closest('button,[data-v]');if(!t)return;const d=t.dataset;
  if(d.v)return toca(t);
  if(d.ir)return ir(d.ir);
+ if(d.pz){const k=d.pz;if(k=='leido'){pz.f='duda';pz.q=null;return pausa()}if(k=='otra'){pz.f='lee';return pausa()}if(k=='sigue'){pz={...trozo(),f:'lee',t:0};pausa();return scrollTo(0,0)}if(k=='no'){suma({no:1});ls.s('gana',0);pz=null;aviso('Bien elegido');return ir('hoy')}PJ.on=k=='activa'?1:0;pGuarda();guia();return aviso(PJ.on?'La verás arriba en Hoy':'Ya no aparece en Hoy')}
+ if(d.falta){if(d.falta==pz.q.w)return pBien();pz.f='lee';pz.q=null;pausa();scrollTo(0,0);return aviso('No era esa. Dale otra leída.')}
+ if(d.papp){PJ.apps=PJ.apps.includes(d.papp)?PJ.apps.filter(x=>x!=d.papp):[...PJ.apps,d.papp];pGuarda();const y=scrollY;guia();return scrollTo(0,y)}if(d.cam){PJ.cam=+d.cam;pz=null;pGuarda();const y=scrollY;guia();return scrollTo(0,y)}
+ if(d.cop){navigator.clipboard.writeText(d.cop).then(()=>aviso('Copiado'),()=>aviso('No se pudo copiar. Mantén presionado el texto.'));return}
  if(d.min){min=+d.min;ls.s('min',min);sug=null;return hoy()}
  if(d.otra){sortea();return hoy()}
  if(d.leer)return abre(sug);
